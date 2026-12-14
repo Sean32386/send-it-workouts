@@ -270,6 +270,8 @@ function weeks(){var w=[];D.plan.forEach(function(p){if(w.indexOf(p.week)<0)w.pu
 // Date for a weekday inside a week label like "Nov 9-15" (year from today)
 function dateFor(wk,dy){var m=String(wk).match(/([A-Za-z]{3})\w*\s+(\d+)/);var y=Number(D.today.slice(0,4));
  if(!m)return D.today;var mo='JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[1].slice(0,1).toUpperCase()+m[1].slice(1,3).toLowerCase())/3;
+ // Year rollover: a week more than 6 months from today belongs to the year before or after (e.g. Jan weeks seen in December)
+ var t=new Date(D.today+'T12:00:00'),dm=(new Date(y,mo,Number(m[2]))-t)/864e5;if(dm>183)y--;else if(dm<-183)y++;
  var d=new Date(y,mo,Number(m[2])+DAYS.indexOf(dy));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function lastFor(ex){var best=null;D.log.forEach(function(r){if(r.exercise==ex&&r.date<date&&(!best||r.date>best))best=r.date});
  if(!best)return null;return D.log.filter(function(r){return r.exercise==ex&&r.date==best}).sort(function(a,b){return a.set-b.set})}
