@@ -219,7 +219,7 @@ body.gym #bnav .vbtn{font-size:24px}body.gym #vstat{font-size:26px}body.gym #vhe
  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
  function demoData(){var t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)),sun=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6),M='JanFebMarAprMayJunJulAugSepOctNovDec';
   var wk=M.substr(mon.getMonth()*3,3)+' '+mon.getDate()+'-'+(sun.getMonth()!=mon.getMonth()?M.substr(sun.getMonth()*3,3)+' ':'')+sun.getDate()+' (demo week)',plan=[];
-  var LIFT=[['Weighted pull-ups',3,'5','+10 lb or bodyweight','60 sec','back'],['Dips',3,'8-12','Bodyweight','60 sec','chest'],['Bench press',3,'5','Working weight','90 sec','chest'],['Supported DB row',3,'8-10/arm','Working weight','90 sec','back'],
+  var LIFT=[['Pull-ups',3,'8-10','Bodyweight','60 sec','back'],['Dips',3,'8-12','Bodyweight','60 sec','chest'],['Bench press',3,'5','Working weight','90 sec','chest'],['Supported DB row',3,'8-10/arm','Working weight','90 sec','back'],
    ['Romanian deadlift (soft knee)',3,'8-10','2-3 reps in the tank','60 sec','legs'],['Isometric wall sit or Spanish squat hold',3,'35-45 sec','Bodyweight','60 sec','legs'],['Face pulls',2,'15-20','Light','45 sec','shoulders'],['Pallof press',2,'10/side','Band','45 sec','core']];
   var ARMOR=[['Banded terminal knee extensions',3,'15/leg','Band','30 sec','legs'],['Isometric wall sit or Spanish squat hold',3,'40-45 sec','Bodyweight','45 sec','legs'],['Banded clamshells or standing hip abduction',2,'15/side','Light band','30 sec','legs'],
    ['Tibialis raises (wall lean)',2,'20','Bodyweight','30 sec','legs'],['Standing calf raises (straight knee)',2,'15','Bodyweight','30 sec','legs'],['Dead bugs',2,'10/side','Bodyweight','30 sec','core']];
@@ -264,6 +264,7 @@ body.gym #bnav .vbtn{font-size:24px}body.gym #vstat{font-size:26px}body.gym #vhe
 var D={plan:[],log:[]},DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],week='',day='',date='',state={},tm=null,tLeft=0;
 function $(i){return document.getElementById(i)}function st(m){$('st').textContent=m}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function isBWPlan(p){var t=String(p&&p.target||'').trim();return /^bodyweight\b/i.test(t)&&!/\bor\b/i.test(t)}
 function num(s){var m=String(s||'').match(/\d+(\.\d+)?/);return m?Number(m[0]):''}
 function restSec(r){r=String(r||'');var m=r.match(/(\d+)\s*(-\s*(\d+))?\s*(min|sec|s)/i);if(!m)return /full/i.test(r)?120:60;var v=Number(m[1]);return /min/i.test(m[4])?v*60:v}
 function weeks(){var w=[];D.plan.forEach(function(p){if(w.indexOf(p.week)<0)w.push(p.week)});return w}
@@ -285,17 +286,17 @@ function render(){var ws=weeks();$('wk').innerHTML=ws.map(function(w){return'<op
  date=dateFor(week,day);$('sub').textContent=day+', '+date+(date==D.today?' (today)':'')+' · Week '+week;
  var h='';state={};items().forEach(function(p,pi){var n=Math.max(1,Number(p.sets)||1),last=lastFor(p.exercise),tr=num(p.target),allDone=true,rows='';
   for(var s=1;s<=n;s++){var tdy=todayRow(p.exercise,s),ls=last&&last.filter(function(r){return Number(r.set)==s})[0]||(last&&last[last.length-1]);
-   var w=tdy&&tdy.weight_lb!==''?tdy.weight_lb:(ls&&ls.weight_lb!==''?ls.weight_lb:(/lb/.test(p.target)&&!/\+/.test(p.target)?tr:''));
+   var bwP=isBWPlan(p),w=tdy&&tdy.weight_lb!==''?tdy.weight_lb:(bwP?'Bodyweight':(ls&&ls.weight_lb!==''?ls.weight_lb:(/lb/.test(p.target)&&!/\+/.test(p.target)?tr:'')));if(bwP&&w!==''&&!isNaN(Number(w)))w='Bodyweight';
    var r=tdy&&tdy.reps!==''?tdy.reps:(num(p.reps)||(ls?ls.reps:''));var dn=!!(tdy&&tdy.reps!=='');if(!dn)allDone=false;
    var k=pi+'_'+s;state[k]={p:p,s:s};
-   rows+='<div class="set"><span class="n">#'+s+'</span><div><span class="lbl">lb</span><div class="grp"><button onclick="bump(\'w'+k+'\',-5)">-5</button><input id="w'+k+'" inputmode="decimal" value="'+esc(w)+'"><button onclick="bump(\'w'+k+'\',5)">+5</button></div></div>'+
+   rows+='<div class="set"><span class="n">#'+s+'</span><div><span class="lbl">'+(bwP?'Bodyweight':'lb')+'</span><div class="grp"><button onclick="bump(\'w'+k+'\',-5)">-5</button><input id="w'+k+'" inputmode="decimal" value="'+esc(w)+'"><button onclick="bump(\'w'+k+'\',5)">+5</button></div></div>'+
    '<div><span class="lbl">reps</span><div class="grp"><button onclick="bump(\'r'+k+'\',-1)">-</button><input class="r" id="r'+k+'" inputmode="numeric" value="'+esc(r)+'"><button onclick="bump(\'r'+k+'\',1)">+</button></div></div>'+
    '<button class="ok'+(dn?' on':'')+'" id="ok'+k+'" onclick="done(\''+k+'\')" aria-label="Done set '+s+'">✓</button></div>'}
-  var lt=last?'Last time ('+last[0].date+'): '+last.map(function(r){return(r.weight_lb!==''?r.weight_lb+' lb x ':'')+r.reps}).join(', '):'No previous session logged yet';
+  var lt=last?'Last time ('+last[0].date+'): '+last.map(function(r){return(bwP?(isNaN(Number(r.weight_lb))&&r.weight_lb!==''?r.weight_lb:'Bodyweight')+' x ':(r.weight_lb!==''?(isNaN(Number(r.weight_lb))?r.weight_lb:r.weight_lb+' lb')+' x ':''))+r.reps}).join(', '):'No previous session logged yet';
   h+='<div class="card'+(allDone?' done':'')+'"><div class="t">'+icon(p)+esc(p.exercise)+'</div>'+(p.video?'<a class="watch" href="'+esc(p.video)+'" target="_blank" rel="noopener">&#9654; WATCH</a>':'')+'<div class="meta">'+esc(p.sets)+' x '+esc(p.reps)+(p.target?' · Target: '+esc(p.target):'')+(p.rest?' · Rest '+esc(p.rest):'')+'</div>'+
    (p.notes?'<div class="note">'+esc(p.notes)+'</div>':'')+'<div class="last">'+esc(lt)+'</div>'+rows+'</div>'});
  $('list').innerHTML=preBanner()+(h||'<div class="card">Nothing planned for '+day+'. Recover. Stay ready.</div>');summary()}
-function bump(id,d){var e=$(id),v=Number(e.value)||0;v=Math.max(0,v+d);e.value=v}
+function bump(id,d){var e=$(id);if(isNaN(Number(e.value)))return;var v=Number(e.value)||0;v=Math.max(0,v+d);e.value=v}
 function done(k){var o=state[k],p=o.p,b=$('ok'+k),undo=b.classList.contains('on');
  var w=$('w'+k).value.trim(),r=$('r'+k).value.trim();
  var body={date:date,week:week,day:day,exercise:p.exercise,set:o.s,target_reps:p.reps,reps:r,weight_lb:w,action:undo?'delete':''};var c=$('pc').value;if(c)body.code=c;
