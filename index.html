@@ -374,7 +374,7 @@ google.script.run.withSuccessHandler(function(d){D=d;var ws=weeks();week='';PRE=
 google.script.run.withSuccessHandler(function(n){if(n)$('pc').style.display='block'}).needsCode();
 </script><script>
 /* Body tracking add-on: measurements log, charts, change since start, progress photos with before/now compare */
-var BODY={measurements:[],photos:[]},bCh=[],MF=[['waist_in','Waist'],['hips_in','Hips'],['glutes_in','Glutes'],['thighs_in','Thighs'],['arms_in','Arms'],['chest_in','Chest'],['body_fat_pct','Body fat %']],PIMG={};
+var BODY={measurements:[],photos:[]},bCh=[],MF=[['waist_in','Waist'],['hips_in','Hips'],['glutes_in','Glutes'],['thighs_in','Thighs'],['arms_in','Arms'],['chest_in','Chest'],['neck_in','Neck'],['shoulders_in','Shoulders'],['calves_in','Calves'],['body_fat_pct','Body fat %']],PIMG={};
 function bodyLoad(){google.script.run.withSuccessHandler(function(d){BODY=d||BODY;if($('prog')&&$('prog').style.display!='none')bodyRender()}).withFailureHandler(function(){}).getBody()}
 (function(){var _rp=renderProg;renderProg=function(){_rp();bodyRender()}})();
 function bodyRender(){bCh.forEach(function(c){c.destroy()});bCh=[];var old=$('bodyX');if(old)old.remove();
